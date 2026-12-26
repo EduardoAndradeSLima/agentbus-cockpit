@@ -462,4 +462,14 @@ describe('shortLine', () => {
     expect(shortLine(`${'a'.repeat(71)}\necho hi`, 72)).toBe(`${'a'.repeat(71)}…`);
     expect(shortLine(`${'a'.repeat(70)}\necho hi`, 72)).toBe(`${'a'.repeat(70)} …`);
   });
+
+  it('skips leading comment lines to match programOf, falling back for comment-only input', () => {
+    expect(shortLine('# build it\nnpm test')).toBe('npm test');
+    expect(shortLine('# build it\nnpm test\necho ok')).toBe('npm test …');
+    expect(shortLine('#!/bin/sh\n\n  # what changed\n  npm test\r\n')).toBe('npm test');
+    expect(shortLine('npm test # inline comment\nmake gate')).toBe('npm test # inline comment …');
+    expect(shortLine('"#tool" --x')).toBe('"#tool" --x');
+    expect(shortLine('# only a comment')).toBe('# only a comment');
+    expect(shortLine('\n  # only a comment\n# second')).toBe('# only a comment …');
+  });
 });

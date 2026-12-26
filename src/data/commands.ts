@@ -15,6 +15,7 @@ import { ApiCommand, ApiOn, QueueSource } from './jobs';
 import { turnAtWork } from './turnState';
 import { STATE } from '../words';
 import { clip } from '../utils/format';
+import { RUNS_NOTHING } from './program';
 
 // How often a submitted or working command is read again.
 export const COMMAND_POLL_MS = 5000;
@@ -117,7 +118,8 @@ export function useCommands(src: QueueSource | undefined, ons: ApiOn[] | null | 
 // line goes on hover.
 export function shortLine(line: string, max = 72): string {
   const lines = line.split(/\r?\n/);
-  const firstIdx = lines.findIndex((l) => l.trim() !== '');
+  const cmdIdx = lines.findIndex((l) => !RUNS_NOTHING.test(l));
+  const firstIdx = cmdIdx >= 0 ? cmdIdx : lines.findIndex((l) => l.trim() !== '');
   if (firstIdx < 0) return '';
   const first = firstIdx > 0 ? lines[firstIdx].trimStart() : lines[firstIdx];
   const hasMore = lines.slice(firstIdx + 1).some((l) => l.trim() !== '');
